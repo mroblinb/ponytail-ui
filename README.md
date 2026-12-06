@@ -2,16 +2,33 @@
 
 Barra encima del prompt de Claude Code para elegir el nivel de **Ponytail** ("desarrollador senior vago": el mínimo código nuevo que resuelve la tarea por completo) sin escribir comandos.
 
-**Ponytail [Off] [Lite] [Full] [Ultra]**
+Un panel encima del prompt con:
 
-- **Off:** modo normal.
-- **Lite:** construye lo pedido y sugiere en una línea una opción más pequeña.
-- **Full:** todas las reglas (mínimo código, cambio completo, tests para lógica no trivial, informe final).
-- **Ultra:** además cuestiona la petición antes de construir.
+- **Selector de nivel:** Off · Lite · Full · Ultra, con una explicación del nivel activo debajo.
+- **Omitidos:** abre un panel lateral con lo que Ponytail dejó fuera o no comprobó en cada respuesta (la línea `Omitido:` del final). Cada entrada se marca como resuelta.
+- **Ocultar / Mostrar:** pliega el panel a una sola línea discreta.
+- **Versión** del mod junto al título.
+- **Consumo:** debajo del selector, **Tokens totales** a la izquierda y **Coste equivalente** en euros a la derecha, del proyecto actual. Al pulsarlos, o el botón **Ahorro**, se abre el panel con el detalle y el ahorro estimado.
 
-El nivel elegido se añade al prompt de sistema desde el siguiente mensaje. Junto a los botones se ve qué hace el nivel activo, y la línea de estado muestra `Ponytail: <nivel>`.
+### Consumo y ahorro
 
-Cada carpeta recuerda su propio nivel; una carpeta nueva empieza con el último nivel elegido. Atajos con la barra enfocada: `0` `1` `2` `3`.
+- Cada turno suma sus tokens (entrada, salida, caché y subagentes) al nivel que estaba activo, por proyecto y en total.
+- El coste se calcula con los precios de la API de Anthropic en USD y se convierte a EUR con el tipo del BCE ([frankfurter.dev](https://frankfurter.dev), una consulta al día; sin conexión usa el último guardado o 0,93). Con un plan Pro o Max no pagas por token: es el valor equivalente.
+- **Ahorro estimado** = (coste medio por turno con Off − coste medio con Ponytail, en todos tus proyectos) × turnos con Ponytail de este proyecto. Necesita al menos 5 turnos de cada; es orientativo porque depende de qué tareas hiciste con cada nivel.
+- Los precios están en [`hooks/usage.ts`](hooks/usage.ts); actualízalos si cambian.
+
+| Nivel | Qué hace |
+|---|---|
+| **Off** | Claude trabaja con normalidad. |
+| **Lite** | Construye lo pedido y propone en una línea una alternativa más pequeña. |
+| **Full** | Mínimo código que resuelve la tarea completa, con tests donde importa. |
+| **Ultra** | Además cuestiona la petición antes de construir. |
+
+El nivel se aplica desde el siguiente mensaje y la línea de estado muestra `Ponytail: <nivel>`. Cada carpeta recuerda su nivel y sus omitidos; una carpeta nueva empieza con el último nivel elegido.
+
+También se sincroniza con lo que escribes: `/ponytail lite|full|ultra|off`, "stop ponytail" o "modo normal" cambian el nivel, y "be lazy" o "yagni" activan Full si estaba en Off.
+
+Las reglas están en [`rules.md`](rules.md): es la única fuente que usa el mod.
 
 ## Instalación
 
