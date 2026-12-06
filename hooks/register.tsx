@@ -5,12 +5,19 @@ import type { Level } from '../types'
 
 const level = atom({ plugin: 'ponytail-ui', key: 'level' } as const, 'off' as Level)
 
-const LEVELS: { id: Level; label: string; hotkey: string }[] = [
-  { id: 'off', label: 'Off', hotkey: '0' },
-  { id: 'lite', label: 'Lite', hotkey: '1' },
-  { id: 'full', label: 'Full', hotkey: '2' },
-  { id: 'ultra', label: 'Ultra', hotkey: '3' },
+const LEVELS: { id: Level; label: string; hotkey: string; hint: string }[] = [
+  { id: 'off', label: 'Off', hotkey: '0', hint: 'modo normal de Claude' },
+  { id: 'lite', label: 'Lite', hotkey: '1', hint: 'hace lo pedido y sugiere una opción más pequeña' },
+  { id: 'full', label: 'Full', hotkey: '2', hint: 'mínimo código que resuelve la tarea completa' },
+  { id: 'ultra', label: 'Ultra', hotkey: '3', hint: 'cuestiona la petición antes de construir' },
 ]
+
+const isLevel = (v: unknown): v is Level => LEVELS.some(l => l.id === v)
+// shortcut: guarda una entrada por carpeta sin limpiar nunca; podar si crece mucho
+type Levels = Record<string, Level>
+
+const showStatus = ($: { ui: { status: (t: string | undefined) => void } }, id: Level) =>
+  $.ui.status(id === 'off' ? undefined : `Ponytail: ${id}`)
 
 // shortcut: copia de las reglas de la skill ponytail; si cambias SKILL.md, actualiza esto
 const RULES = `# Ponytail activo (elegido por el usuario en la barra de la interfaz)
@@ -32,12 +39,13 @@ const LEVEL_TEXT: Record<Exclude<Level, 'off'>, string> = {
 }
 
 export const register: Register = on => {
-  // Cada chat nuevo arranca con el último nivel elegido.
+  // Cada chat arranca con el nivel de su carpeta; si no tiene, con el último elegido.
   on('session.start', async ($, e, next) => {
-    const saved = (await $.store.get('default')) as Level | undefined
-    if (saved && LEVELS.some(l => l.id === saved)) {
-      await update($, level, () => saved)
-    }
+    const levels = ((await $.store.get('levels')) ?? {}) as Levels
+    const fallback = await $.store.get('default')
+    const saved = isLevel(levels[e.cwd]) ? levels[e.cwd] : fallback
+    if (isLevel(saved)) await update($, level, () => saved)
+    showStatus($, isLevel(saved) ? saved : 'off')
     return next(e)
   })
 
@@ -60,7 +68,11 @@ export const register: Register = on => {
 
     const choose = async (id: Level) => {
       await update($, level, () => id)
+      const cwd = await $.session.cwd()
+      const levels = ((await $.store.get('levels')) ?? {}) as Levels
+      await $.store.set('levels', { ...levels, [cwd]: id })
       await $.store.set('default', id)
+      showStatus($, id)
       $.ui.toast(id === 'off' ? 'Ponytail desactivado' : `Ponytail: ${id}`)
     }
 
@@ -76,6 +88,7 @@ export const register: Register = on => {
             onPress={() => choose(l.id)}
           />
         ))}
+        <Text dimColor> {LEVELS.find(l => l.id === current)?.hint}</Text>
       </Box>
     )
   })

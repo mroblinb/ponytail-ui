@@ -1,1 +1,1 @@
-{ "name": "ponytail-ui", "version": "0.1.0", "description": "Barra para elegir el nivel de Ponytail (off/lite/full/ultra) sin comandos", "types": "./types/index.d.ts", "license": "MIT" }
+{ "name": "ponytail-ui", "version": "0.2.0", "description": "Barra para elegir el nivel de Ponytail (off/lite/full/ultra) sin comandos", "types": "./types/index.d.ts", "license": "MIT" }

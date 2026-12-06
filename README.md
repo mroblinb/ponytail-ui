@@ -9,7 +9,9 @@ Barra encima del prompt de Claude Code para elegir el nivel de **Ponytail** ("de
 - **Full:** todas las reglas (mínimo código, cambio completo, tests para lógica no trivial, informe final).
 - **Ultra:** además cuestiona la petición antes de construir.
 
-El nivel elegido se añade al prompt de sistema desde el siguiente mensaje y se recuerda para los chats nuevos. Atajos con la barra enfocada: `0` `1` `2` `3`.
+El nivel elegido se añade al prompt de sistema desde el siguiente mensaje. Junto a los botones se ve qué hace el nivel activo, y la línea de estado muestra `Ponytail: <nivel>`.
+
+Cada carpeta recuerda su propio nivel; una carpeta nueva empieza con el último nivel elegido. Atajos con la barra enfocada: `0` `1` `2` `3`.
 
 ## Instalación
 
