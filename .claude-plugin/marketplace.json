@@ -1,0 +1,5 @@
+{
+  "name": "ponytail-ui",
+  "owner": { "name": "mroblinb" },
+  "plugins": [{ "name": "ponytail-ui", "source": "./" }]
+}
